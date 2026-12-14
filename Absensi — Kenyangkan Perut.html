@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Absensi — Kenyangkan Perut</title>
+<meta name="claude:search" content="Sistem absensi karyawan Kenyangkan Perut. Karyawan login per cabang, verifikasi GPS, selfie, lalu check in. Admin punya dashboard hadir dan terlambat, jadwal libur otomatis dengan aturan anti-bentrok, rekap bulanan, riwayat koreksi, dan pengaturan karyawan, outlet, WhatsApp. Mirip aplikasi attendance dan shift scheduling.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#14202e;--mut:#5d6b7c;--line:#d7dee8;--pri:#185FA5;--pri2:#0f4278;--ok:#1b7a43;--warn:#a65b00;--bad:#b3261e;--okb:#e2f4ea;--warnb:#fdf0d9;--badb:#fbe5e3;--hdr:#185FA5;--c1:#0f6e56;--c2:#d98e04;--c2n:#8a5a0b;--c3:#a32d2d;--c4:#185fa5;--chip:#f2b8b8;--dash:#b5cde8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--card:#18212c;--ink:#e8eef5;--mut:#9aa8b8;--line:#2b3846;--pri:#5aa2e6;--pri2:#185FA5;--ok:#6fd49a;--warn:#f0b35c;--bad:#ff8a80;--okb:#16352a;--warnb:#3a2d12;--badb:#3d1c19;--hdr:#123f6e;--c1:#4fd1a5;--c2:#f0b35c;--c2n:#f0b35c;--c3:#ff8a80;--c4:#5aa2e6;--chip:#6d3430;--dash:#35516e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--card:#18212c;--ink:#e8eef5;--mut:#9aa8b8;--line:#2b3846;--pri:#5aa2e6;--pri2:#185FA5;--ok:#6fd49a;--warn:#f0b35c;--bad:#ff8a80;--okb:#16352a;--warnb:#3a2d12;--badb:#3d1c19;--hdr:#123f6e;--c1:#4fd1a5;--c2:#f0b35c;--c2n:#f0b35c;--c3:#ff8a80;--c4:#5aa2e6;--chip:#6d3430;--dash:#35516e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:auto}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--pri2);color:#fff;font-weight:600}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.mut{color:var(--mut);font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:20px}
+.center{text-align:center}
+.av{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.av.lg{background:var(--pri2);width:56px;height:56px;margin:0 auto 8px}
+.pw{display:flex;gap:6px}.pw button{width:44px;border:1px solid var(--line);background:none;border-radius:8px}
+/* karyawan */
+#emp{max-width:480px;margin:0 auto;padding-bottom:76px;min-height:100vh}
+.hero{background:linear-gradient(160deg,var(--pri2),#0b2f57);color:#fff;padding:18px 18px 22px;border-radius:0 0 22px 22px}
+.hero .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero a{color:#cfe3f8;font-size:13px}
+.clock{font-size:42px;font-weight:700;letter-spacing:.02em;margin-top:8px;font-variant-numeric:tabular-nums}
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink)}
+.steps{display:flex;gap:6px;margin:6px 0 12px}
+.steps div{flex:1;text-align:center;font-size:12px;color:var(--mut);padding-top:6px;border-top:3px solid var(--line)}
+.steps .on{color:var(--pri);border-color:var(--pri);font-weight:700}.steps .done{border-color:var(--ok);color:var(--ok)}
+video,canvas.pv,img.pv{width:100%;max-width:260px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#000;display:block;margin:8px auto}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);max-width:480px;margin:0 auto}
+.nav button{flex:1;border:0;background:none;padding:10px 4px;color:var(--mut);font-size:13px}.nav .on{color:var(--pri);font-weight:700}
+.li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.t-ok{background:var(--okb);color:var(--ok)}.t-w{background:var(--warnb);color:var(--warn)}.t-b{background:var(--badb);color:var(--bad)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.box{background:var(--card);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media (min-width:700px){.ov{align-items:center}.box{border-radius:18px}}
+.box h3{margin:0 0 10px}
+.opt{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+/* admin */
+#adm{padding:0 0 28px}
+#alg{max-width:420px;width:calc(100% - 24px);margin:40px auto}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:var(--hdr);color:#fff;padding:12px 18px}
+.top .brand{display:flex;gap:12px;align-items:center}
+.top .logo{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--hdr);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.top .brand b{font-size:15px}.top .brand div div{font-size:12px;opacity:.8}
+.dpill{background:rgba(255,255,255,.16);border-radius:99px;padding:7px 18px;font-weight:700;font-size:13px;white-space:nowrap}
+.upill{justify-self:end;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 8px 5px 6px;font-size:13px}
+.upill .uav{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;font-size:11px;font-weight:800}
+.upill button{background:none;border:0;color:rgba(255,255,255,.85);font-size:12px;padding:2px 4px}
+@media (max-width:700px){.top{grid-template-columns:1fr auto}.dpill{display:none}}
+.menu{display:flex;margin:0;padding:0 10px;background:var(--hdr);border-top:1px solid rgba(255,255,255,.2);overflow-x:auto}
+.menu a{padding:12px 16px;font-size:14px;font-weight:600;color:rgba(255,255,255,.72);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.menu a.on{color:#fff;border-bottom-color:#fff}
+#ash>section{max-width:920px;margin:14px auto 0;padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--sc);border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(20,32,46,.06)}
+.stat b{display:block;font-size:30px;line-height:1.15;color:var(--scn,var(--sc))}.stat span{font-size:12px;color:var(--mut)}
+.warnc{border:1.5px dashed var(--dash);border-left:4px solid var(--c3)}
+.warnc .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.warnc h2{color:var(--c3);margin:0}
+.btn.wa{background:#0f6e56;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:12px 18px;box-shadow:0 2px 6px rgba(15,110,86,.3)}
+.btn.rf{background:#efefef;color:#222;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:8px 14px;font-size:12px}
+.chipsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chipb{background:var(--badb);border:1px solid var(--chip);border-radius:99px;padding:5px 13px;color:var(--c3);font-size:13px}.chipb b{font-weight:700}.chipb span{text-transform:uppercase;opacity:.75}
+.infoc{border:1.5px dashed var(--dash);border-left:4px solid var(--c4)}
+.filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mut);text-transform:uppercase}
+.thumb{width:34px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle}
+h2{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.tabs button{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.tabs .on{background:var(--pri2);color:#fff;border-color:var(--pri2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{width:36px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.chips .red{background:var(--bad);color:#fff;border-color:var(--bad)}
+.g{border-collapse:separate;border-spacing:2px}
+.g th,.g td{padding:0;text-align:center;border:0;font-size:12px}
+.g td.n{text-align:left;padding:4px 8px;min-width:96px;font-size:13px;position:sticky;left:0;background:var(--card)}
+.g td.c{min-width:30px;height:30px;border-radius:6px;background:var(--bg);cursor:pointer;user-select:none;font-weight:700}
+.g.brush td.c{touch-action:none}
+.g th.wk,.g td.wk{outline:1px solid var(--warn)}.g th.hol{background:var(--bad);color:#fff;border-radius:6px}
+.c-L{background:var(--badb)!important;color:var(--bad)}.c-P{background:#dbe9f8!important;color:#0f4278}.c-S{background:var(--warnb)!important;color:var(--warn)}.c-M{background:#e5dcf6!important;color:#4a2b8a}.c-R{background:var(--okb)!important;color:var(--ok)}.c-LS{background:#d3f0ee!important;color:#0b6b66}
+.cf{box-shadow:0 0 0 2px var(--bad)}
+.brushbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.brushbar button{padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}.brushbar .on{outline:2px solid var(--pri)}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0}
+.leg i{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:1px 5px;font-style:normal;font-weight:700;margin-right:3px}
+#sTabs{display:flex;gap:0;background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(20,32,46,.08);overflow:hidden;margin:0 0 16px}
+#sTabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:14px 8px;font-weight:700;color:var(--mut)}
+#sTabs button.on{color:var(--pri);border-bottom-color:var(--pri);background:none}
+.addc{border:2px dashed var(--dash);border-radius:18px;padding:18px;background:var(--card);margin:0 0 18px}
+.addt{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--pri);margin-bottom:10px}
+.addc label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.addc input,.addc select{padding:12px 14px;border-radius:12px;background:var(--card)}
+.addc .filt{grid-template-columns:1fr 1fr}
+@media (max-width:560px){.addc .filt{grid-template-columns:1fr}}
+.btn.big{width:100%;padding:16px;margin-top:14px;border-radius:14px;background:var(--hdr);font-size:15px;box-shadow:0 4px 10px rgba(24,95,165,.3)}
+.gh{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mut);margin:18px 0 8px;text-transform:uppercase}
+.lst{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(20,32,46,.06)}
+.erow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}.erow:last-child{border-bottom:0}
+.erow.off{opacity:.55}
+.eav{width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.einf{flex:1;min-width:0}.einf b{font-size:15px}
+.bdg{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid}
+.bdg.pg{background:#fff4dc;color:#a56a00;border-color:#f0cf8a}.bdg.sg{background:#e4eeff;color:#1a56c4;border-color:#b6ccf5}.bdg.ml{background:#ece3fa;color:#5a34a6;border-color:#cdb9ef}
+.eac{display:flex;gap:8px}.eac button{width:36px;height:36px;border-radius:10px;border:0;background:var(--bg);font-size:15px}.eac .dl{background:var(--badb)}
+</style>
+</head>
+<body>
+<!-- ===== KARYAWAN ===== -->
+<main id="emp">
+ <header class="hero">
+  <div class="row"><div><div id="greet" style="font-size:20px;font-weight:700">Selamat Pagi</div><div id="who" style="opacity:.85;font-size:14px">Pilih nama karyawan</div></div><div class="av" id="avh">?</div></div>
+  <div class="row" style="margin-top:12px"><div><b>Kenyangkan Perut</b><div style="font-size:13px;opacity:.85">Pilih nama untuk mulai</div></div><a href="#admin">Admin ›</a></div>
+  <div class="clock" id="clock">00:00:00</div><div id="date" style="opacity:.85">Memuat tanggal...</div>
+ </header>
+ <div style="padding:0 14px">
+  <section id="p-absen">
+   <button class="pick card" id="pickBtn" type="button" style="margin-top:14px"><span style="font-size:24px">👤</span><span style="flex:1"><b id="pickT">Pilih Nama Karyawan</b><br><span class="mut" id="pickS">Tap di sini untuk memilih</span></span><span id="pickG">›</span></button>
+   <div id="flow" hidden>
+    <div class="steps"><div id="s1">1 Lokasi</div><div id="s2">2 Selfie</div><div id="s3">3 Konfirmasi</div></div>
+    <div class="card" id="st1"><b>📍 Verifikasi Lokasi</b><p id="gpsT" class="mut">Mendapatkan lokasi GPS...</p>
+     <div class="mut">✓ Pastikan GPS aktif dan akurasi tinggi<br>✓ Berada di area outlet (dalam radius)<br>📷 Selanjutnya: foto selfie yang jelas</div>
+     <div class="acts"><button class="btn ghost" id="regps" type="button">Cek Ulang GPS</button><button class="btn" id="n1" type="button">Lanjut ›</button></div></div>
+    <div class="card" id="st2" hidden><b>📷 Foto Selfie</b><p class="mut" id="camT">Ambil foto selfie untuk absen</p>
+     <video id="vid" autoplay playsinline muted hidden></video><canvas class="pv" id="cv" width="180" height="240" hidden></canvas>
+     <div class="acts"><button class="btn" id="camOn" type="button">Aktifkan Kamera</button><button class="btn" id="snap" type="button" hidden>Ambil Foto</button><button class="btn ghost" id="retake" type="button" hidden>🔄 Ulangi Foto</button><button class="btn" id="n2" type="button" hidden>Lanjut ›</button><button class="btn ghost" id="skipFoto" type="button" hidden>Lanjut tanpa foto</button></div></div>
+    <div class="card" id="done" hidden></div>
+    <div class="card" id="st3" hidden><b>Konfirmasi</b><div id="sum" style="margin:8px 0"></div><button class="btn" id="go" type="button" style="width:100%">✅ Check In Sekarang</button></div>
+   </div>
+  </section>
+  <section id="p-riwayat" hidden><h2 style="margin-top:14px">Riwayat Absensi</h2><div class="card" id="rwBox"></div></section>
+  <section id="p-jadwal" hidden><h2 style="margin-top:14px">Jadwal</h2><div class="card" id="jdBox"></div></section>
+  <section id="p-profil" hidden><h2 style="margin-top:14px">Profil</h2><div class="card" id="pfBox"></div></section>
+ </div>
+ <nav class="nav" aria-label="Menu karyawan"><button data-tab="absen" class="on" type="button">📍<br>Absen</button><button data-tab="riwayat" type="button">📋<br>Riwayat</button><button data-tab="jadwal" type="button">📅<br>Jadwal</button><button data-tab="profil" type="button">👤<br>Profil</button></nav>
+</main>
+
+<!-- ===== ADMIN ===== -->
+<main id="adm" hidden>
+ <div id="alg" class="card" style="max-width:420px;margin:40px auto"></div>
+ <div id="ash" hidden>
+  <header class="top"><div class="brand"><div class="logo">KP</div><div><b>Kenyangkan Perut</b><div id="ttl"></div></div></div><div class="dpill" id="dpill"></div><div class="upill"><span class="uav" id="uav">?</span><b id="admN"></b><button id="logout" type="button">✕ Keluar</button></div></header>
+  <nav class="menu" id="menu" aria-label="Menu admin"></nav>
+
+  <section id="v-dash">
+   <div class="stats" id="stats"></div>
+   <div class="card warnc"><div class="hd"><h2>⚠️ Belum Absen Hari Ini</h2><div style="display:flex;gap:8px"><a class="btn wa" id="wa" target="_blank" rel="noopener" href="#admin">📲 Kirim WA</a><button class="btn rf" id="refresh" type="button"><span aria-hidden="true">↻</span>Refresh</button></div></div><div id="belum" class="chipsb"></div></div>
+   <div class="card infoc"><h2>🏖️ Libur Hari Ini</h2><div id="libur" class="mut"></div></div>
+   <div class="card"><div class="filt"><div><label for="fd">Dari</label><input type="date" id="fd"></div><div><label for="fs">Sampai</label><input type="date" id="fs"></div><div><label for="fk">Karyawan</label><select id="fk"></select></div><div><label for="fo">Outlet</label><select id="fo"></select></div></div>
+    <div class="acts"><button class="btn sm" id="show" type="button">Tampilkan</button><button class="btn sm ghost" id="reset" type="button">Reset</button><button class="btn sm ghost" id="exA" type="button">↓ Export Excel</button><button class="btn sm ghost" id="exT" type="button">⏰ Export Keterlambatan</button><button class="btn sm ghost" id="man" type="button">✍ Absen Manual</button></div></div>
+   <div class="card"><h2>📋 Rekap Harian</h2><div class="sc" id="harian"></div></div>
+   <div class="card"><h2>📊 Rekap Per Karyawan</h2><div class="mut" style="margin-bottom:6px">Periode filter di atas</div><div class="sc" id="perK"></div></div>
+  </section>
+
+  <section id="v-jadwal" hidden>
+   <div class="card"><b>⚙️ Generate Jadwal Libur Otomatis</b><div class="filt"><div><label for="jb">Bulan</label><select id="jb"></select></div><div><label for="jt">Tahun</label><input type="number" id="jt" min="2020" max="2100"></div><div><label for="jo">Outlet</label><select id="jo"></select></div></div>
+    <div class="acts"><button class="btn sm" id="jGen" type="button">Generate Otomatis</button><button class="btn sm ghost" id="jLoad" type="button">Muat Tersimpan</button></div><div class="mut" id="jMsg" style="margin-top:6px">Libur otomatis: 4 hari per karyawan, Senin–Kamis, di luar hari libur nasional, dan mengikuti aturan anti-bentrok.</div></div>
+   <div class="card"><h2>📅 Hari Libur Nasional — klik tanggal untuk tandai merah</h2><div class="chips" id="jHol"></div></div>
+   <div class="acts" style="margin:0 0 8px"><button class="btn" id="jSave" type="button">💾 Simpan Jadwal</button><button class="btn ghost" id="jXls" type="button">↓ Excel</button></div>
+   <div class="card"><div class="brushbar" id="brush"></div><div class="mut">✨ Klik lalu geser (drag) ke samping di baris karyawan untuk isi banyak tanggal sekaligus <button class="btn sm ghost" id="jUndo" type="button">↩ Undo drag terakhir</button></div>
+    <div class="leg"><span><i class="c-L">L</i>Libur</span><span><i class="c-P">P</i>Hadir Pagi</span><span><i class="c-S">S</i>Hadir Siang</span><span><i class="c-M">M</i>Hadir Malam</span><span><i class="c-R">R</i>Rolling</span><span><i class="c-LS">LS</i>Longshift</span><span>🟧 Sabtu/Minggu/Jumat (klik untuk isi)</span><span>🟥 Libur Nasional</span></div>
+    <div class="sc"><table class="g" id="jGrid"></table></div><div class="err" id="jCf"></div></div>
+   <div class="card"><h2>⚠️ Aturan Anti-Bentrok</h2><div class="mut">Karyawan dalam satu kelompok tidak boleh libur di hari yang sama.</div><div id="rules"></div>
+    <b style="display:block;margin-top:10px">Tambah Aturan Baru — pilih karyawan yang tidak boleh libur bersamaan:</b><div id="ruleP" class="chips" style="gap:8px;margin-top:6px"></div><div class="acts"><button class="btn sm" id="ruleAdd" type="button">Tambah Aturan</button></div></div>
+  </section>
+
+  <section id="v-rekap" hidden>
+   <div class="card"><div class="filt"><div><label for="rb">Bulan</label><select id="rb"></select></div><div><label for="rt">Tahun</label><input type="number" id="rt" min="2020" max="2100"></div><div><label for="ro">Outlet</label><select id="ro"></select></div></div>
+    <div class="acts"><button class="btn sm" id="rShow" type="button">Tampilkan</button><button class="btn sm ghost" id="rXls" type="button">↓ Excel</button><button class="btn sm ghost" id="rIzin" type="button">+ Tambah Izin</button></div></div>
+   <div class="card"><div class="sc" id="rTab"><div class="mut center">📋 Pilih bulan &amp; outlet, lalu klik Tampilkan</div></div><div class="leg"><span>✓ Tepat waktu</span><span>T Terlambat</span><span>I Izin</span><span>S Sakit</span><span>A Tidak ada kabar</span><span>L Libur jadwal</span></div></div>
+  </section>
+
+  <section id="v-koreksi" hidden>
+   <div class="card"><div class="tabs" id="kTabs"><button data-km="h" type="button">Harian</button><button data-km="w" type="button">Mingguan</button><button data-km="b" type="button">Bulanan</button></div>
+    <div class="filt"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm ghost" id="kPrev" type="button" aria-label="Periode sebelumnya">‹</button><b id="kLbl" style="flex:1;text-align:center">—</b><button class="btn sm ghost" id="kNext" type="button" aria-label="Periode berikutnya">›</button></div><div><label for="ko">Outlet</label><select id="ko"></select></div></div></div>
+   <div class="card"><div class="sc" id="korT">Memuat...</div></div>
+  </section>
+
+  <section id="v-set" hidden>
+   <div class="tabs" id="sTabs"><button data-st="k" type="button">👥 Karyawan</button><button data-st="o" type="button">🏪 Outlet</button><button data-st="w" type="button">📱 WhatsApp</button></div>
+   <div id="sBody"></div>
+  </section>
+ </div>
+</main>
+<div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* ===== DEFAULT (bisa diubah di menu Pengaturan) ===== */
+const DEF={
+ out:[{n:'Kitchen',lat:'',lng:'',rad:100,jam:'03:00'},{n:'Metland',lat:'',lng:'',rad:100,jam:'07:00'},{n:'PIK',lat:'',lng:'',rad:100,jam:'07:00'},{n:'Citra 5',lat:'',lng:'',rad:100,jam:'07:00'},{n:'Rasa Asia',lat:'',lng:'',rad:100,jam:'07:00'}],
+ emp:[['Hilman','Kitchen'],['Ratno','Kitchen'],['Muhaimin','Kitchen'],['Kael','Kitchen'],['Ilham','Kitchen'],['Rian','Kitchen'],['Farel','Metland'],['Kanaya','Metland'],['Ida','Metland'],['Ria','Metland'],['Lala','Metland'],['Gusti','Metland'],['Abiam','Metland'],['Januar','Metland'],['Wilda','Metland'],['Islah','PIK'],['Alfin','PIK']].map(a=>({n:a[0],o:a[1]})),
+ hol:{'2026-12-25':1},rules:[],wa:{}};
+const ADMIN=['Riyan'];            /* password admin = Nama + 123 */
+const TOL=15,MAXACC=100;          /* toleransi telat (menit), akurasi GPS maksimal (meter) */
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const HR3=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const CODES={L:'Libur',P:'Hadir Pagi',S:'Hadir Siang',M:'Hadir Malam',R:'Rolling',LS:'Longshift'};
+/* ===== UTIL ===== */
+const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=(y,m,d)=>y+'-'+p2(m+1)+'-'+p2(d),iso=d=>ymd(d.getFullYear(),d.getMonth(),d.getDate()),hms=d=>p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
+const sec=t=>{const a=t.split(':').map(Number);return a[0]*3600+a[1]*60+(a[2]||0)};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,''),dim=(y,m)=>new Date(y,m+1,0).getDate(),today=()=>iso(new Date());
+const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return HR[new Date(y,m-1,d).getDay()]+', '+d+' '+BLN[m-1]+' '+y};
+const optH=(arr,sel,all)=>(all?'<option value="">'+all+'</option>':'')+arr.map(v=>'<option'+(v===sel?' selected':'')+'>'+esc(v)+'</option>').join('');
+/* ===== DATA ===== */
+let cfg=JSON.parse(JSON.stringify(DEF)),schD={},recs={},col=null,ccol=null;
+try{const s=localStorage.getItem('kp_cfg');if(s)Object.assign(cfg,JSON.parse(s));schD=JSON.parse(localStorage.getItem('kp_sch')||'{}');recs=JSON.parse(localStorage.getItem('kp_recs')||'{}')}catch(e){}
+const act=()=>cfg.emp.filter(e=>!e.off),emp=n=>cfg.emp.find(e=>e.n===n)||{n,o:'-'},outO=o=>cfg.out.find(x=>x.n===o)||{n:o,jam:'07:00',rad:100,lat:'',lng:''};
+const jamOf=e=>(e.jam||outO(e.o).jam||'07:00')+':00',isLate=(e,t)=>sec(t)>sec(jamOf(e))+TOL*60;
+const lateMin=r=>Math.max(0,Math.round((sec(r.in)-sec(jamOf(emp(r.emp)))-TOL*60)/60));
+const eff=r=>r.absen?r.absen:(r.koreksi?'Tepat Waktu':r.status);
+const tag=r=>{const s=eff(r);return '<span class="tag '+(s==='Tepat Waktu'?'t-ok':s==='Terlambat'?'t-w':'t-b')+'">'+esc(s)+(r.koreksi?' (koreksi)':'')+'</span>'};
+function save(id,r){recs[id]=r;if(col)col.doc(id).set(r).catch(()=>{});else try{localStorage.setItem('kp_recs',JSON.stringify(recs))}catch(e){}renderAll()}
+function saveCfg(k){if(ccol)ccol.doc(k).set({v:cfg[k]}).catch(()=>{});else try{localStorage.setItem('kp_cfg',JSON.stringify(cfg))}catch(e){}}
+function saveSch(k){if(ccol)ccol.doc('sch_'+k).set({v:schD[k]}).catch(()=>{});else try{localStorage.setItem('kp_sch',JSON.stringify(schD))}catch(e){}}
+(async()=>{try{const db=await claude.use('db');if(!db)return;col=db.collection('absen');ccol=db.collection('cfg');
+ col.onSnapshot(s=>{const m={};s.docs.forEach(d=>{m[d.id]=d.data()});recs=m;renderAll()},()=>{});
+ ccol.onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data().v;if(d.id.startsWith('sch_'))schD[d.id.slice(4)]=v;else if(d.id in DEF)cfg[d.id]=v});renderAll()},()=>{})}catch(e){}})();
+const schKey=(y,m,o)=>y+'-'+p2(m+1)+'_'+slug(o);
+const schCode=(n,ds)=>{const [y,m,d]=ds.split('-').map(Number),s=schD[schKey(y,m-1,emp(n).o)];return s&&s[n]?s[n][d]||'':''};
+/* ===== MODAL ===== */
+function modal(h){$('box').innerHTML=h;$('ov').hidden=false}
+function closeM(){$('ov').hidden=true;$('box').innerHTML=''}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeM()});
+const xBtn='<button class="btn sm ghost" data-close type="button" style="float:right" aria-label="Tutup">✕</button>';
+const logo=t=>'<div class="center" style="margin-bottom:10px"><div class="av lg">KP</div><b style="font-size:18px">Kenyangkan Perut</b><div class="mut">'+t+'</div></div>';
+/* ===== KARYAWAN ===== */
+let me=null,step=1,geo=null,foto='',stream=null,el={};
+try{me=sessionStorage.getItem('kp_me')}catch(e){}
+setInterval(tick,1000);function tick(){const d=new Date(),h=d.getHours();$('clock').textContent=hms(d);$('date').textContent=HR[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear();$('greet').textContent='Selamat '+(h<11?'Pagi':h<15?'Siang':h<18?'Sore':'Malam')}tick();
+const myRec=()=>me?recs[today()+'_'+slug(me)]:null;
+function renderEmp(){
+ if(me&&!cfg.emp.some(e=>e.n===me))me=null;
+ const e=me&&emp(me);$('who').textContent=e?e.n+' · '+e.o:'Pilih nama karyawan';$('avh').textContent=e?e.n.slice(0,2).toUpperCase():'?';
+ $('pickT').textContent=e?e.n:'Pilih Nama Karyawan';$('pickS').textContent=e?e.o+' · Tap untuk ganti':'Tap di sini untuk memilih';$('flow').hidden=!e;
+ ['s1','s2','s3'].forEach((id,i)=>{$(id).className=i+1===step?'on':i+1<step?'done':''});['st1','st2','st3'].forEach((id,i)=>{$(id).hidden=i+1!==step});
+ const r=myRec(),fin=!!(e&&r&&(r.in||r.absen));$('done').hidden=!fin;
+ if(fin){['st1','st2','st3'].forEach(id=>$(id).hidden=true);$('done').innerHTML=r.in?'<b>✅ Sudah check-in</b><p>Pukul <b>'+esc(r.in)+'</b> '+tag(r)+'</p><p class="mut">Terima kasih, '+esc(e.n)+'. Selamat bekerja!</p>':'<b>Tercatat: '+esc(r.absen)+'</b>'}
+ const mine=Object.values(recs).filter(x=>x.emp===me).sort((a,b)=>b.date.localeCompare(a.date));
+ $('rwBox').innerHTML=!e?'<div class="mut center">📋 Pilih nama karyawan untuk melihat riwayat</div>':mine.length?mine.map(x=>'<div class="li"><span>'+esc(fdate(x.date))+'<br><span class="mut">'+(x.in?'Masuk '+esc(x.in):esc(x.absen))+(x.janggal?' · lokasi janggal':'')+'</span></span>'+tag(x)+'</div>').join(''):'<div class="mut">Belum ada riwayat.</div>';
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),cs=e?(schD[schKey(y,m,e.o)]||{})[e.n]||{}:{};
+ $('jdBox').innerHTML=!e?'<div class="mut center">📅 Pilih nama karyawan untuk melihat jadwal</div>':'<div class="mut" style="margin-bottom:6px">'+BLN[m]+' '+y+' · jam masuk '+esc(e.jam||outO(e.o).jam)+' (toleransi '+TOL+' menit)</div>'+(Object.keys(cs).length?Object.keys(cs).sort((a,b)=>a-b).filter(d=>cs[d]).map(d=>'<div class="li"><span>'+esc(fdate(ymd(y,m,+d)))+'</span><b>'+esc(CODES[cs[d]]||cs[d])+'</b></div>').join(''):'<div class="mut">Jadwal bulan ini belum dibuat admin.</div>');
+ const tot=mine.filter(x=>x.in).length,tel=mine.filter(x=>x.in&&eff(x)==='Terlambat').length;
+ $('pfBox').innerHTML=!e?'<div class="mut center">👤 Pilih nama karyawan untuk melihat profil</div>':'<div class="li"><span>Nama</span><b>'+esc(e.n)+'</b></div><div class="li"><span>Outlet</span><b>'+esc(e.o)+'</b></div><div class="li"><span>Total hadir</span><b>'+tot+'</b></div><div class="li"><span>Terlambat</span><b>'+tel+'</b></div><div class="acts"><button class="btn ghost" id="out" type="button">Keluar</button></div>';
+}
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;['absen','riwayat','jadwal','profil'].forEach(k=>{$('p-'+k).hidden=k!==b.dataset.tab});document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b))});
+$('pfBox').addEventListener('click',e=>{if(e.target.id==='out'){me=null;try{sessionStorage.removeItem('kp_me')}catch(x){}renderEmp()}});
+function renderEL(){
+ const head=logo('Sistem Absensi Karyawan')+xBtn;
+ if(!el.cab)modal(head+'<b>Pilih Cabang</b>'+cfg.out.map(o=>'<button class="opt" type="button" data-ec="'+esc(o.n)+'"><span>'+esc(o.n)+'</span><span>›</span></button>').join(''));
+ else if(!el.n)modal(head+'<button class="btn sm ghost" type="button" data-eb="cab">‹ Ganti Cabang</button><p><b>Pilih Nama</b></p>'+(act().filter(e=>e.o===el.cab).map(e=>'<button class="opt" type="button" data-en="'+esc(e.n)+'"><span>'+esc(e.n)+'</span><span>›</span></button>').join('')||'<div class="mut">Belum ada karyawan di cabang ini.</div>'));
+ else modal(head+'<button class="btn sm ghost" type="button" data-eb="n">‹ Ganti Nama</button><p><b>'+esc(el.n)+'</b> · '+esc(el.cab)+'</p><label for="ep">Password</label><div class="pw"><input type="password" id="ep" autocomplete="off"><button type="button" data-eye="ep" aria-label="Tampilkan password">👁</button></div><div class="err" id="eE"></div><button class="btn" type="button" data-ego style="width:100%">Masuk</button><p class="mut">Password: <b>Nama + 123</b></p>');
+}
+$('pickBtn').addEventListener('click',()=>{el={};renderEL()});
+function gpsUI(){const t=$('gpsT');if(!geo)return;const o=outO(emp(me).o);let m=geo.ok?'GPS aktif · akurasi '+geo.acc+' m'+(geo.acc>MAXACC?' (rendah)':' · baik'):'GPS tidak tersedia — absen tetap bisa, tetapi ditandai lokasi janggal';
+ if(geo.ok&&o.lat!==''&&o.lng!==''){geo.d=Math.round(dist(+o.lat,+o.lng,geo.lat,geo.lng));m+=' · jarak ke outlet '+geo.d+' m'+(geo.d>+o.rad?' (di luar radius '+o.rad+' m)':' (dalam radius)')}t.textContent=m}
+function dist(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function janggal(){const o=outO(emp(me).o);return !(geo&&geo.ok&&geo.acc<=MAXACC)||(o.lat!==''&&o.lng!==''&&geo.d!==undefined&&geo.d>+o.rad)}
+function gps(){geo=null;$('gpsT').textContent='Mendapatkan lokasi GPS...';if(!navigator.geolocation){geo={ok:false};return gpsUI()}navigator.geolocation.getCurrentPosition(p=>{geo={ok:true,acc:Math.round(p.coords.accuracy),lat:p.coords.latitude,lng:p.coords.longitude};gpsUI()},()=>{geo={ok:false};gpsUI()},{enableHighAccuracy:true,timeout:15000})}
+$('regps').addEventListener('click',gps);$('n1').addEventListener('click',()=>{step=2;renderEmp()});
+const stopCam=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
+$('camOn').addEventListener('click',async()=>{$('camT').textContent='Mengaktifkan kamera...';try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});$('vid').srcObject=stream;$('vid').hidden=false;$('camOn').hidden=true;$('snap').hidden=false;$('camT').textContent='Posisikan wajah di tengah'}catch(e){$('camT').textContent='Kamera tidak bisa diakses di sini.';$('camOn').hidden=true;$('skipFoto').hidden=false}});
+$('snap').addEventListener('click',()=>{const c=$('cv');c.getContext('2d').drawImage($('vid'),0,0,180,240);foto=c.toDataURL('image/jpeg',.5);stopCam();$('vid').hidden=true;c.hidden=false;$('snap').hidden=true;$('retake').hidden=false;$('n2').hidden=false;$('camT').textContent='Foto absen'});
+$('retake').addEventListener('click',()=>{foto='';$('cv').hidden=true;$('retake').hidden=true;$('n2').hidden=true;$('camOn').hidden=false;$('camT').textContent='Ambil foto selfie untuk absen'});
+function toSum(){step=3;renderEmp();const e=emp(me);$('sum').innerHTML='<div class="li"><span>Nama</span><b>'+esc(e.n)+'</b></div><div class="li"><span>Outlet</span><b>'+esc(e.o)+'</b></div><div class="li"><span>Waktu</span><b>'+hms(new Date())+'</b></div><div class="li"><span>Lokasi</span><b>'+(janggal()?'Janggal':'Terverifikasi')+'</b></div>'+(foto?'<img class="pv" alt="Foto selfie" src="'+foto+'">':'<div class="mut">Tanpa foto</div>')}
+$('skipFoto').addEventListener('click',()=>{foto='';toSum()});$('n2').addEventListener('click',toSum);
+$('go').addEventListener('click',()=>{const e=emp(me),t=hms(new Date()),id=today()+'_'+slug(me);if(recs[id]&&(recs[id].in||recs[id].absen))return;save(id,{emp:e.n,outlet:e.o,date:today(),in:t,status:isLate(e,t)?'Terlambat':'Tepat Waktu',janggal:janggal(),foto,koreksi:null,manual:false});stopCam()});
+/* ===== ADMIN: shell ===== */
+let adm=null,view='dash';try{adm=sessionStorage.getItem('kp_adm')}catch(e){}
+const VIEWS={admin:'dash',jadwal:'jadwal',rekap:'rekap',koreksi:'koreksi',pengaturan:'set'},TTL={dash:'Dashboard Absensi',jadwal:'Jadwal Libur Karyawan',rekap:'Rekap Absensi',koreksi:'Riwayat Koreksi',set:'Pengaturan'};
+function route(){const h=location.hash.slice(1),a=h in VIEWS;$('emp').hidden=a;$('adm').hidden=!a;if(a)view=VIEWS[h];renderAll()}
+window.addEventListener('hashchange',route);
+function renderLogin(){$('alg').innerHTML=logo('🔒 Akses Terbatas — Office Only')+'<b>Masuk sebagai Admin</b><label for="an">Nama Admin</label><select id="an"><option value="">— Pilih Nama —</option>'+optH(ADMIN)+'</select><label for="ap">Password</label><div class="pw"><input type="password" id="ap" autocomplete="off"><button type="button" data-eye="ap" aria-label="Tampilkan password">👁</button></div><div class="err" id="aE"></div><button class="btn" id="aGo" type="button" style="width:100%">Masuk ke Dashboard</button><p class="mut">Password: <b>Nama + 123</b><br>Contoh: <i>Riyan</i> → <i>Riyan123</i></p>'}
+function adminGo(){const n=$('an').value;if(n&&$('ap').value===n+'123'){adm=n;try{sessionStorage.setItem('kp_adm',n)}catch(e){}renderAll()}else $('aE').textContent='Nama atau password salah.'}
+$('alg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eye){const i=$(b.dataset.eye);i.type=i.type==='password'?'text':'password'}if(b.id==='aGo')adminGo()});
+$('alg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ap')adminGo()});
+$('logout').addEventListener('click',()=>{adm=null;try{sessionStorage.removeItem('kp_adm')}catch(e){}renderAll()});
+const MENU=[['','Absen Karyawan','emp'],['admin','Dashboard','dash'],['jadwal','Jadwal','jadwal'],['rekap','Rekap','rekap'],['koreksi','Riwayat Koreksi','koreksi'],['pengaturan','Pengaturan','set']];
+function renderAll(){
+ if($('adm').hidden)return renderEmp();
+ if(!adm){$('alg').hidden=false;$('ash').hidden=true;if(!$('an'))renderLogin();return}
+ $('alg').hidden=true;$('ash').hidden=false;$('admN').textContent=adm;$('uav').textContent=adm.slice(0,2).toUpperCase();{const t=new Date();$('dpill').textContent=HR3[t.getDay()]+', '+t.getDate()+' '+BLN[t.getMonth()]+' '+t.getFullYear()}$('ttl').textContent=TTL[view];
+ $('menu').innerHTML=MENU.map(m=>'<a href="#'+m[0]+'"'+(m[2]===view?' class="on" aria-current="page"':'')+'>'+m[1]+'</a>').join('');
+ ['dash','jadwal','rekap','koreksi','set'].forEach(v=>$('v-'+v).hidden=v!==view);
+ ({dash:rDash,jadwal:rJad,rekap:rRekap,koreksi:rKor,set:rSet})[view]();
+}
+/* ===== DASHBOARD ===== */
+const keep=(id,html)=>{const s=$(id),v=s.value;s.innerHTML=html;if([...s.options].some(o=>o.value===v||o.text===v))s.value=v};
+function filtered(){const d=$('fd').value,s=$('fs').value,k=$('fk').value,o=$('fo').value;return Object.entries(recs).map(([id,r])=>({id,...r})).filter(r=>(!d||r.date>=d)&&(!s||r.date<=s)&&(!k||r.emp===k)&&(!o||r.outlet===o)).sort((a,b)=>(b.date+(b.in||'')).localeCompare(a.date+(a.in||'')))}
+function rDash(){
+ const first=!$('fd').value;keep('fk',optH(cfg.emp.map(e=>e.n),'','Semua'));keep('fo',optH(cfg.out.map(o=>o.n),'','Semua'));if(first)$('fd').value=$('fs').value=today();
+ const T=today(),tr=Object.values(recs).filter(r=>r.date===T),hadir=tr.filter(r=>r.in);
+ $('stats').innerHTML=[['Hadir Hari Ini',hadir.length,'var(--c1)'],['Terlambat',hadir.filter(r=>eff(r)==='Terlambat').length,'var(--c2)','var(--c2n)'],['Lokasi Janggal',hadir.filter(r=>r.janggal).length,'var(--c3)'],['Total Karyawan',act().length,'var(--c4)']].map(a=>'<div class="stat" style="--sc:'+a[2]+(a[3]?';--scn:'+a[3]:'')+'"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>').join('');
+ const done=new Set(tr.map(r=>r.emp)),off=act().filter(e=>schCode(e.n,T)==='L'),bl=act().filter(e=>!done.has(e.n)&&schCode(e.n,T)!=='L');
+ $('belum').innerHTML=bl.length?bl.map(e=>'<button class="chipb" type="button" data-cat="'+esc(e.n)+'" title="Catat tidak masuk"><b>'+esc(e.n)+'</b> <span>'+esc(e.o)+'</span></button>').join(''):'<div class="mut">Semua karyawan sudah absen 🎉</div>';
+ $('wa').href='https://wa.me/?text='+encodeURIComponent('Update absen '+fdate(T)+'\nBelum absen:\n'+bl.map(e=>'- '+e.n).join('\n')+(off.length?'\nLibur: '+off.map(e=>e.n).join(', '):''));
+ const lb=tr.filter(r=>r.absen).map(r=>esc(r.emp)+' — '+esc(r.absen)).concat(off.map(e=>esc(e.n)+' — Libur (jadwal)'));$('libur').innerHTML=lb.length?lb.join('<br>'):'Tidak ada.';
+ const f=filtered(),h=f.filter(r=>r.in);
+ $('harian').innerHTML='<table><thead><tr><th>Karyawan</th><th>Outlet</th><th>Check In</th><th>Status</th><th>Foto</th><th></th></tr></thead><tbody>'+(h.length?h.map(r=>'<tr><td>'+esc(r.emp)+(r.manual?' ✍':'')+'</td><td>'+esc(r.outlet)+'</td><td>'+esc(r.date.slice(8)+'/'+r.date.slice(5,7))+' '+esc(r.in)+(r.janggal?' <span class="tag t-b">janggal</span>':'')+'</td><td>'+tag(r)+'</td><td>'+(r.foto?'<img class="thumb" alt="Foto '+esc(r.emp)+'" src="'+r.foto+'">':'-')+'</td><td>'+(r.status==='Terlambat'&&!r.koreksi?'<button class="btn sm ghost" type="button" data-kor="'+esc(r.id)+'">🔧 Koreksi</button>':'')+'</td></tr>').join(''):'<tr><td colspan="6" class="mut">Tidak ada data untuk filter ini.</td></tr>')+'</tbody></table>';
+ const agg={};h.forEach(r=>{const a=agg[r.emp]||(agg[r.emp]={o:r.outlet,h:0,t:0,j:0});a.h++;if(eff(r)==='Terlambat')a.t++;if(r.janggal)a.j++});
+ $('perK').innerHTML='<table><thead><tr><th>Karyawan</th><th>Outlet</th><th>Total Hadir</th><th>Terlambat</th><th>Lokasi Janggal</th></tr></thead><tbody>'+(Object.keys(agg).length?Object.entries(agg).map(([n,a])=>'<tr><td><button class="btn sm ghost" type="button" data-rw="'+esc(n)+'">'+esc(n)+'</button></td><td>'+esc(a.o)+'</td><td>'+a.h+'</td><td>'+a.t+'</td><td>'+a.j+'</td></tr>').join(''):'<tr><td colspan="5" class="mut">Pilih filter &amp; klik Tampilkan</td></tr>')+'</tbody></table>';
+}
+async function csv(name,rows){try{const dl=await claude.use('downloads');if(dl)await dl.save({filename:name,data:'\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')})}catch(x){}}
+$('v-dash').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='show'||b.id==='refresh')return rDash();
+ if(b.id==='reset'){$('fd').value=$('fs').value=today();$('fk').value=$('fo').value='';return rDash()}
+ if(b.id==='man')return modal('<h3>✍ Absen Manual '+xBtn+'</h3><p class="mut">Untuk karyawan yang lupa absen</p><label for="mk">Karyawan</label><select id="mk">'+optH(act().map(x=>x.n))+'</select><label for="mt">Tanggal</label><input type="date" id="mt" value="'+today()+'"><label for="mj">Jam Masuk</label><input type="time" id="mj" step="1" value="'+hms(new Date())+'"><div class="acts"><button class="btn" data-do="man" type="button">Simpan</button><button class="btn ghost" data-close type="button">Batal</button></div>');
+ if(b.dataset.kor){const r=recs[b.dataset.kor];return modal('<h3>🔧 Koreksi Status Telat '+xBtn+'</h3><p><b>'+esc(r.emp)+'</b> · '+esc(r.date)+' '+esc(r.in)+'</p><p class="mut">Status akan diubah jadi "Tepat Waktu". Jam check-in asli tetap tersimpan untuk arsip.</p><label for="al">Alasan Koreksi</label><textarea id="al" rows="3"></textarea><div class="acts"><button class="btn" data-do="kor" data-id="'+esc(b.dataset.kor)+'" type="button">Simpan Koreksi</button><button class="btn ghost" data-close type="button">Batal</button></div>')}
+ if(b.dataset.cat)return modal('<h3>📝 Catatan Tidak Masuk '+xBtn+'</h3><p><b>'+esc(b.dataset.cat)+'</b></p><select id="ct"><option>Izin</option><option>Sakit</option><option>Tidak Ada Kabar</option></select><div class="acts"><button class="btn" data-do="cat" data-n="'+esc(b.dataset.cat)+'" type="button">Simpan</button><button class="btn ghost" data-close type="button">Batal</button></div>');
+ if(b.dataset.rw)return rw(b.dataset.rw,new Date());
+ if(b.id==='exA'||b.id==='exT'){const t=b.id==='exT',rows=filtered().filter(r=>r.in&&(!t||eff(r)==='Terlambat'));csv((t?'keterlambatan_':'absensi_')+today()+'.csv',[['Tanggal','Karyawan','Outlet','Check In','Status','Lokasi Janggal'].concat(t?['Menit Terlambat']:[])].concat(rows.map(r=>[r.date,r.emp,r.outlet,r.in,eff(r),r.janggal?'Ya':'Tidak'].concat(t?[lateMin(r)]:[]))))}
+});
+function rw(n,d){const y=d.getFullYear(),m=d.getMonth(),rows=Object.values(recs).filter(r=>r.emp===n&&r.date.startsWith(y+'-'+p2(m+1))).sort((a,b)=>a.date.localeCompare(b.date)),a=(k,s)=>'<button class="btn sm ghost" data-m="'+s+'" data-nm="'+esc(n)+'" data-y="'+y+'" data-mo="'+m+'" type="button" aria-label="'+k+'">'+(s<0?'‹':'›')+'</button>';
+ modal('<h3>Riwayat Absensi — '+esc(n)+' '+xBtn+'</h3><div class="acts" style="justify-content:space-between;align-items:center">'+a('Bulan sebelumnya',-1)+'<b>'+BLN[m]+' '+y+'</b>'+a('Bulan berikutnya',1)+'</div>'+(rows.length?rows.map(r=>'<div class="li"><span>'+esc(fdate(r.date))+'<br><span class="mut">'+(r.in?'Masuk '+esc(r.in):esc(r.absen))+'</span></span>'+tag(r)+'</div>').join(''):'<p class="mut">Tidak ada data bulan ini.</p>'))}
+/* ===== JADWAL ===== */
+const now0=new Date();let jb=now0.getMonth(),jt=now0.getFullYear(),jo=cfg.out[0].n,JS={},brush='',undoS=null,drag=null,ruleSel=[];
+const ems=()=>act().filter(e=>e.o===jo);
+function loadS(){const s=schD[schKey(jt,jb,jo)];JS=s?JSON.parse(JSON.stringify(s)):{};ems().forEach(e=>{JS[e.n]=JS[e.n]||{}})}
+function conflicts(){const set=new Set();cfg.rules.forEach(g=>{for(let d=1;d<=dim(jt,jb);d++){const o=g.filter(n=>JS[n]&&JS[n][d]==='L');if(o.length>1)o.forEach(n=>set.add(n+'|'+d))}});return set}
+function rJad(){
+ if(!cfg.out.some(o=>o.n===jo))jo=cfg.out[0].n;
+ $('jb').innerHTML=BLN.map((m,i)=>'<option value="'+i+'"'+(i===jb?' selected':'')+'>'+m+'</option>').join('');$('jt').value=jt;keep('jo',optH(cfg.out.map(o=>o.n),jo));$('jo').value=jo;
+ if(!Object.keys(JS).length||!ems().every(e=>JS[e.n]))loadS();
+ const D=dim(jt,jb);$('jHol').innerHTML=Array.from({length:D},(_,i)=>'<button type="button" data-hd="'+(i+1)+'" class="'+(cfg.hol[ymd(jt,jb,i+1)]?'red':'')+'" aria-pressed="'+!!cfg.hol[ymd(jt,jb,i+1)]+'" aria-label="Tanggal '+(i+1)+'">'+(i+1)+'</button>').join('');
+ $('brush').innerHTML='<b>🖌 Mode Isi Cepat:</b><button type="button" data-br=""'+(brush===''?' class="on"':'')+'>✋ Klik Manual</button>'+Object.keys(CODES).map(c=>'<button type="button" data-br="'+c+'" class="c-'+c+(brush===c?' on':'')+'" title="'+CODES[c]+'">'+c+'</button>').join('');
+ const cf=conflicts(),wkd=d=>{const w=new Date(jt,jb,d).getDay();return w===5||w===6||w===0};
+ $('jGrid').className='g'+(brush?' brush':'');
+ $('jGrid').innerHTML='<thead><tr><th></th>'+Array.from({length:D},(_,i)=>{const d=i+1,h=cfg.hol[ymd(jt,jb,d)];return '<th class="'+(h?'hol':wkd(d)?'wk':'')+'">'+d+'<br><span class="mut">'+HR[new Date(jt,jb,d).getDay()][0]+'</span></th>'}).join('')+'</tr></thead><tbody>'+ems().map(e=>'<tr><td class="n">'+esc(e.n)+'</td>'+Array.from({length:D},(_,i)=>{const d=i+1,c=JS[e.n][d]||'';return '<td class="c'+(c?' c-'+c:'')+(wkd(d)?' wk':'')+(cf.has(e.n+'|'+d)?' cf':'')+'" data-n="'+esc(e.n)+'" data-d="'+d+'">'+c+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+ $('jCf').textContent=cf.size?'⚠️ Ada bentrok libur pada sel bertanda merah (melanggar aturan anti-bentrok).':'';
+ $('rules').innerHTML=cfg.rules.length?cfg.rules.map((g,i)=>'<div class="li"><span>'+g.map(esc).join(' · ')+'</span><button class="btn sm ghost" type="button" data-rd="'+i+'">✕</button></div>').join(''):'<div class="mut" style="margin-top:6px">Belum ada aturan.</div>';
+ $('ruleP').innerHTML=act().map(e=>'<label style="margin:0;display:flex;gap:4px;align-items:center;color:var(--ink)"><input type="checkbox" data-rp="'+esc(e.n)+'"'+(ruleSel.includes(e.n)?' checked':'')+'>'+esc(e.n)+'</label>').join('');
+}
+function paint(c){JS[c.dataset.n][c.dataset.d]=brush;c.className='c'+(brush?' c-'+brush:'');c.textContent=brush}
+$('jGrid').addEventListener('pointerdown',e=>{const c=e.target.closest('td.c');if(!c||!brush)return;undoS=JSON.stringify(JS);drag=c.dataset.n;paint(c);e.preventDefault()});
+$('jGrid').addEventListener('pointerover',e=>{if(!drag)return;const c=e.target.closest('td.c');if(c&&c.dataset.n===drag)paint(c)});
+document.addEventListener('pointerup',()=>{if(drag){drag=null;rJad()}});
+$('jGrid').addEventListener('click',e=>{const c=e.target.closest('td.c');if(!c||brush)return;const n=c.dataset.n,d=c.dataset.d;modal('<h3>'+esc(n)+' · tanggal '+d+' '+xBtn+'</h3>'+Object.keys(CODES).map(k=>'<button class="opt" type="button" data-pc="'+k+'" data-n="'+esc(n)+'" data-d="'+d+'"><span><b>'+k+'</b> — '+CODES[k]+'</span></button>').join('')+'<button class="opt" type="button" data-pc="" data-n="'+esc(n)+'" data-d="'+d+'">✕ Kosongkan</button>')});
+function gen(){const D=dim(jt,jb),cnt={},S={};ems().forEach(e=>{S[e.n]={};for(let d=1;d<=D;d++)S[e.n][d]='P'});
+ const blocked=(n,d)=>cfg.rules.some(g=>g.includes(n)&&g.some(m=>m!==n&&S[m]&&S[m][d]==='L'));
+ ems().forEach(e=>{const cand=[];for(let d=1;d<=D;d++){const w=new Date(jt,jb,d).getDay();if(w>=1&&w<=4&&!cfg.hol[ymd(jt,jb,d)])cand.push(d)}
+  cand.sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)||a-b);const pick=[];
+  for(const gap of [5,3,1]){for(const d of cand){if(pick.length>=4)break;if(pick.includes(d)||pick.some(x=>Math.abs(x-d)<gap)||blocked(e.n,d))continue;pick.push(d);S[e.n][d]='L';cnt[d]=(cnt[d]||0)+1}}});
+ undoS=JSON.stringify(JS);JS=S;rJad();$('jMsg').textContent='Jadwal otomatis dibuat untuk '+BLN[jb]+' '+jt+' — klik Simpan Jadwal untuk menyimpan.'}
+$('v-jadwal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.hd){const k=ymd(jt,jb,+b.dataset.hd);cfg.hol[k]?delete cfg.hol[k]:cfg.hol[k]=1;saveCfg('hol');return rJad()}
+ if('br' in b.dataset){brush=b.dataset.br;return rJad()}
+ if(b.id==='jGen')return gen();
+ if(b.id==='jLoad'){loadS();$('jMsg').textContent=schD[schKey(jt,jb,jo)]?'Jadwal tersimpan dimuat.':'Belum ada jadwal tersimpan untuk bulan ini.';return rJad()}
+ if(b.id==='jSave'){schD[schKey(jt,jb,jo)]=JSON.parse(JSON.stringify(JS));saveSch(schKey(jt,jb,jo));$('jMsg').textContent='✅ Jadwal tersimpan.';return}
+ if(b.id==='jUndo'){if(undoS){JS=JSON.parse(undoS);undoS=null;rJad()}return}
+ if(b.id==='jXls'){const D=dim(jt,jb);return csv('jadwal_'+slug(jo)+'_'+jt+'-'+p2(jb+1)+'.csv',[['Karyawan'].concat(Array.from({length:D},(_,i)=>i+1))].concat(ems().map(e=>[e.n].concat(Array.from({length:D},(_,i)=>JS[e.n][i+1]||'')))))}
+ if(b.dataset.rd){cfg.rules.splice(+b.dataset.rd,1);saveCfg('rules');return rJad()}
+ if(b.id==='ruleAdd'){if(ruleSel.length<2){$('jCf').textContent='Pilih minimal 2 karyawan untuk satu aturan.';return}cfg.rules.push(ruleSel.slice());ruleSel=[];saveCfg('rules');rJad()}
+});
+$('v-jadwal').addEventListener('change',e=>{const t=e.target;if(t.id==='jb'){jb=+t.value;loadS();rJad()}else if(t.id==='jt'){jt=+t.value||jt;loadS();rJad()}else if(t.id==='jo'){jo=t.value;loadS();rJad()}else if(t.dataset.rp){const n=t.dataset.rp;ruleSel=t.checked?ruleSel.concat(n):ruleSel.filter(x=>x!==n)}});
+/* ===== REKAP ===== */
+let rShowOn=false;
+function rRekap(){$('rb').innerHTML=BLN.map((m,i)=>'<option value="'+i+'"'+(i===+($('rb').value||now0.getMonth())?' selected':'')+'>'+m+'</option>').join('');if(!$('rt').value)$('rt').value=now0.getFullYear();keep('ro',optH(cfg.out.map(o=>o.n),'','Semua Outlet'));if(rShowOn)buildRekap()}
+function rekapData(){const m=+$('rb').value,y=+$('rt').value,o=$('ro').value,D=dim(y,m);return {m,y,D,rows:act().filter(e=>!o||e.o===o).map(e=>{const c={h:0,t:0,i:0,s:0,a:0,l:0},cells=Array.from({length:D},(_,i)=>{const ds=ymd(y,m,i+1),r=recs[ds+'_'+slug(e.n)];let v='';if(r&&r.in){if(eff(r)==='Terlambat'){v='T';c.t++}else v='✓';c.h++}else if(r&&r.absen){v=r.absen==='Izin'?'I':r.absen==='Sakit'?'S':'A';c[v.toLowerCase()]++}else if(schCode(e.n,ds)==='L'){v='L';c.l++}return v});return {e,cells,c}})}}
+function buildRekap(){const d=rekapData();$('rTab').innerHTML='<table><thead><tr><th>Karyawan</th>'+Array.from({length:d.D},(_,i)=>'<th style="text-align:center;padding:8px 4px">'+(i+1)+'</th>').join('')+'<th>Hadir</th><th>Telat</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+esc(r.e.n)+'<div class="mut">'+esc(r.e.o)+'</div></td>'+r.cells.map((v,i)=>'<td style="text-align:center;padding:8px 4px"><button class="btn sm ghost" type="button" data-iz="'+esc(r.e.n)+'" data-d="'+ymd(d.y,d.m,i+1)+'" style="padding:2px 5px;min-width:24px;border-color:transparent'+(v==='T'?';color:var(--warn)':v==='A'?';color:var(--bad)':'')+'" aria-label="'+esc(r.e.n)+' tanggal '+(i+1)+'">'+(v||'·')+'</button></td>').join('')+'<td>'+r.c.h+'</td><td>'+r.c.t+'</td><td>'+r.c.i+'</td><td>'+r.c.s+'</td><td>'+r.c.a+'</td><td>'+r.c.l+'</td></tr>').join('')+'</tbody></table>'}
+function izinModal(n,ds){modal('<h3>Tambah Izin '+xBtn+'</h3><label for="zk">Karyawan</label><select id="zk">'+optH(act().map(e=>e.n),n)+'</select><label for="zt">Tanggal</label><input type="date" id="zt" value="'+(ds||today())+'"><label for="zj">Jenis</label><select id="zj"><option>Izin</option><option>Sakit</option><option>Tidak Ada Kabar</option></select><label for="zn">Keterangan</label><input id="zn"><div class="err" id="zE"></div><div class="acts"><button class="btn" data-do="izin" type="button">Tambah</button><button class="btn ghost" data-close type="button">Batal</button></div>')}
+$('v-rekap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='rShow'){rShowOn=true;return buildRekap()}
+ if(b.id==='rIzin')return izinModal('',today());if(b.dataset.iz)return izinModal(b.dataset.iz,b.dataset.d);
+ if(b.id==='rXls'){const d=rekapData();csv('rekap_'+d.y+'-'+p2(d.m+1)+'.csv',[['Karyawan','Outlet'].concat(Array.from({length:d.D},(_,i)=>i+1),['Hadir','Telat','Izin','Sakit','Alpa','Libur'])].concat(d.rows.map(r=>[r.e.n,r.e.o].concat(r.cells,[r.c.h,r.c.t,r.c.i,r.c.s,r.c.a,r.c.l]))))}});
+/* ===== RIWAYAT KOREKSI ===== */
+let km='h',kd=new Date();
+function kRange(){const d=new Date(kd);if(km==='h')return [iso(d),iso(d),fdate(iso(d))];if(km==='b'){const y=d.getFullYear(),m=d.getMonth();return [ymd(y,m,1),ymd(y,m,dim(y,m)),BLN[m]+' '+y]}const s=new Date(d);s.setDate(d.getDate()-((d.getDay()+6)%7));const e=new Date(s);e.setDate(s.getDate()+6);return [iso(s),iso(e),s.getDate()+' '+BLN[s.getMonth()]+' – '+e.getDate()+' '+BLN[e.getMonth()]+' '+e.getFullYear()]}
+function rKor(){document.querySelectorAll('#kTabs button').forEach(b=>b.classList.toggle('on',b.dataset.km===km));keep('ko',optH(cfg.out.map(o=>o.n),'','Semua Outlet'));const [a,b,l]=kRange(),o=$('ko').value;$('kLbl').textContent=l;
+ const rows=Object.values(recs).filter(r=>r.koreksi&&r.date>=a&&r.date<=b&&(!o||r.outlet===o)).sort((x,y)=>y.date.localeCompare(x.date));
+ $('korT').innerHTML=rows.length?'<table><thead><tr><th>Tanggal</th><th>Karyawan</th><th>Outlet</th><th>Check In</th><th>Alasan</th><th>Oleh</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.emp)+'</td><td>'+esc(r.outlet)+'</td><td>'+esc(r.in)+'</td><td style="white-space:normal">'+esc(r.koreksi.alasan)+'</td><td>'+esc(r.koreksi.by)+'</td></tr>').join('')+'</tbody></table>':'<div class="mut center">🔧 Belum ada koreksi pada periode ini.</div>'}
+$('v-koreksi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.km){km=b.dataset.km}else if(b.id==='kPrev'||b.id==='kNext'){const s=b.id==='kPrev'?-1:1;if(km==='h')kd.setDate(kd.getDate()+s);else if(km==='w')kd.setDate(kd.getDate()+7*s);else{kd.setDate(1);kd.setMonth(kd.getMonth()+s)}}rKor()});
+$('ko').addEventListener('change',rKor);
+/* ===== PENGATURAN ===== */
+let st='k';const delBtn=(a,v)=>'<button class="btn sm ghost" type="button" data-sd="'+a+'" data-v="'+esc(v)+'" aria-label="Hapus '+esc(v)+'">🗑</button>';
+function editK(n){const e=cfg.emp.find(x=>x.n===n);if(!e)return;modal('<h3>✏️ Edit Karyawan '+xBtn+'</h3><p><b>'+esc(e.n)+'</b></p><label for="eo">Outlet</label><select id="eo">'+optH(cfg.out.map(o=>o.n),e.o)+'</select><label for="ejb">Jabatan</label><input id="ejb" value="'+esc(e.jab||'')+'" placeholder="Contoh: Barista, Kasir"><label for="ejm">Jam masuk (kosong = ikut jam outlet)</label><input type="time" id="ejm" value="'+esc(e.jam||'')+'"><label for="esh">Shift</label><select id="esh"><option value="">—</option>'+['Pagi','Siang','Malam'].map(s=>'<option'+(e.sh===s?' selected':'')+'>'+s+'</option>').join('')+'</select><div class="acts"><button class="btn" data-do="edk" data-n="'+esc(e.n)+'" type="button">Simpan</button><button class="btn ghost" data-close type="button">Batal</button></div>')}
+function rSet(){document.querySelectorAll('#sTabs button').forEach(b=>b.classList.toggle('on',b.dataset.st===st));let h='';
+ if(st==='k'){const AVC=['#185FA5','#0f6e56','#8a4b16','#6b3fa0','#b3261e','#0b6b66'],avc=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length],BD={Pagi:['pg','🌅'],Siang:['sg','☁️'],Malam:['ml','🌙']},
+  names=cfg.out.map(o=>o.n).concat(cfg.emp.map(e=>e.o)).filter((v,i,a)=>a.indexOf(v)===i);
+ h='<div class="addc"><div class="addt">+ TAMBAH KARYAWAN</div><div class="filt"><div><label for="kn">Nama</label><input id="kn" placeholder="Nama lengkap" autocomplete="off"></div><div><label for="kot">Outlet</label><select id="kot">'+optH(cfg.out.map(o=>o.n),'','— Pilih Outlet —')+'</select></div></div><div class="err" id="kE"></div><button class="btn big" id="kAdd" type="button">Tambah Karyawan</button></div>'+
+ (names.map(on=>{const g=cfg.emp.filter(e=>e.o===on);return g.length?'<div class="gh">'+esc(on)+'</div><div class="lst">'+g.map(e=>{const b=BD[e.sh];return '<div class="erow'+(e.off?' off':'')+'"><span class="eav" style="background:'+avc(e.n)+'">'+esc(e.n.slice(0,2).toUpperCase())+'</span><div class="einf"><div><b>'+esc(e.n)+'</b>'+(b?'<span class="bdg '+b[0]+'">'+b[1]+' '+e.sh+'</span>':'')+'</div><div class="mut"><span style="text-transform:uppercase">'+esc(e.o)+(e.jab?' · '+esc(e.jab):'')+'</span> · Masuk '+esc(e.jam||outO(e.o).jam)+(e.off?' · Nonaktif':'')+'</div></div><div class="eac"><button type="button" data-ed="'+esc(e.n)+'" aria-label="Edit '+esc(e.n)+'">✏️</button><button type="button" data-off="'+esc(e.n)+'" aria-label="'+(e.off?'Aktifkan ':'Nonaktifkan ')+esc(e.n)+'">'+(e.off?'✅':'🚫')+'</button><button type="button" class="dl" data-sd="k" data-v="'+esc(e.n)+'" aria-label="Hapus '+esc(e.n)+'">🗑</button></div></div>'}).join('')+'</div>':''}).join('')||'<div class="mut">Belum ada karyawan.</div>')}
+ else if(st==='o')h='<div class="addc"><div class="addt">+ TAMBAH OUTLET</div><div class="filt"><div><label for="on">Nama Outlet</label><input id="on"></div><div><label for="oa">Latitude</label><input id="oa" inputmode="decimal"></div><div><label for="og">Longitude</label><input id="og" inputmode="decimal"></div><div><label for="orad">Radius (m)</label><input id="orad" type="number" value="100"></div><div><label for="oj">Jam Masuk Standar</label><input id="oj" type="time" value="07:00"></div></div><div class="err" id="oE"></div><div class="acts"><button class="btn big" id="oAdd" type="button">Tambah Outlet</button></div></div><div class="card">'+cfg.out.map(o=>'<div class="li"><span><b>'+esc(o.n)+'</b><br><span class="mut">Jam masuk '+esc(o.jam)+' · radius '+esc(o.rad)+' m · '+(o.lat!==''&&o.lng!==''?esc(o.lat)+', '+esc(o.lng):'koordinat belum diisi')+'</span></span>'+delBtn('o',o.n)+'</div>').join('')+'</div>';
+ else h='<div class="card"><h2>Status Bot WhatsApp</h2><p id="waS"><span class="tag t-b">Tidak terhubung</span></p><p class="mut">Bot WhatsApp membutuhkan server tersendiri yang selalu menyala. Halaman ini hanya menyimpan pengaturan grup dan jam kirim.</p></div><div class="card"><h2>Grup WA Pengingat "Belum Absen" per Outlet</h2><p class="mut">Tiap outlet dikirim pesan terpisah berisi update absen hari itu: karyawan yang <b>Telat</b> (+ jam), <b>Libur</b> (jadwal), dan <b>Tidak Masuk</b> (+ alasan kalau sudah diisi catatannya di Dashboard). Otomatis sesuai jam kirim di bawah, atau kirim manual lewat tombol "Kirim WA" di Dashboard. Tombol "Test Kirim" di sini cuma tes koneksi grup, bukan preview isi laporan.</p>'+cfg.out.map(o=>{const w=cfg.wa[o.n]||{};return '<div class="filt" style="margin-top:8px"><div><label>'+esc(o.n)+' — nama/ID grup</label><input data-wg="'+esc(o.n)+'" value="'+esc(w.g||'')+'"></div><div><label>Jam kirim</label><input type="time" data-wj="'+esc(o.n)+'" value="'+esc(w.j||'09:00')+'"></div><div><button class="btn sm ghost" type="button" disabled title="Perlu bot WhatsApp di server">Test Kirim</button></div></div>'}).join('')+'<div class="acts"><button class="btn" id="waSave" type="button">Simpan</button><span class="mut" id="waM"></span></div></div>';
+ $('sBody').innerHTML=h}
+$('v-set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.st){st=b.dataset.st;return rSet()}
+ if(b.dataset.ed)return editK(b.dataset.ed);
+ if(b.dataset.off){const x=cfg.emp.find(e=>e.n===b.dataset.off);if(x){if(x.off)delete x.off;else x.off=true;saveCfg('emp');rSet()}return}
+ if(b.id==='kAdd'){const n=$('kn').value.trim(),o=$('kot').value;if(!n||!o)return $('kE').textContent='Isi nama dan pilih outlet.';if(cfg.emp.some(e=>e.n.toLowerCase()===n.toLowerCase()))return $('kE').textContent='Nama sudah ada.';cfg.emp.push({n,o});saveCfg('emp');return rSet()}
+ if(b.id==='oAdd'){const n=$('on').value.trim();if(!n)return $('oE').textContent='Isi nama outlet.';if(cfg.out.some(o=>o.n.toLowerCase()===n.toLowerCase()))return $('oE').textContent='Outlet sudah ada.';cfg.out.push({n,lat:$('oa').value.trim(),lng:$('og').value.trim(),rad:+$('orad').value||100,jam:$('oj').value||'07:00'});saveCfg('out');return rSet()}
+ if(b.dataset.sd){if(b.dataset.sure!==b.dataset.v){b.dataset.sure=b.dataset.v;b.textContent='Yakin?';return}const k=b.dataset.sd==='k';cfg[k?'emp':'out']=cfg[k?'emp':'out'].filter(x=>x.n!==b.dataset.v);saveCfg(k?'emp':'out');return rSet()}
+ if(b.id==='waSave'){cfg.out.forEach(o=>{const g=document.querySelector('[data-wg="'+o.n.replace(/"/g,'\\"')+'"]'),j=document.querySelector('[data-wj="'+o.n.replace(/"/g,'\\"')+'"]');cfg.wa[o.n]={g:g.value.trim(),j:j.value}});saveCfg('wa');$('waM').textContent='Tersimpan.'}});
+/* ===== MODAL HANDLER (login karyawan + aksi admin) ===== */
+$('box').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.eye){const i=$(D.eye);i.type=i.type==='password'?'text':'password';return}
+ if(D.ec){el={cab:D.ec};return renderEL()}if(D.en){el.n=D.en;return renderEL()}if(D.eb){D.eb==='cab'?el={}:el={cab:el.cab};return renderEL()}
+ if('ego' in D){if($('ep').value===el.n+'123'){me=el.n;try{sessionStorage.setItem('kp_me',me)}catch(x){}step=1;foto='';closeM();gps();renderEmp()}else $('eE').textContent='Password salah.';return}
+ if(D.m)return rw(D.nm,new Date(+D.y,+D.mo+ +D.m,1));
+ if('pc' in D){const n=D.n,d=D.d;if(D.pc)JS[n][d]=D.pc;else delete JS[n][d];closeM();return rJad()}
+ if(D.do==='edk'){const e=cfg.emp.find(x=>x.n===D.n);if(e){e.o=$('eo').value;e.jab=$('ejb').value.trim();e.jam=$('ejm').value;e.sh=$('esh').value;['jab','jam','sh'].forEach(k=>{if(!e[k])delete e[k]});saveCfg('emp');closeM();renderAll()}return}
+ if(D.do==='man'){const n=$('mk').value,t=$('mj').value.length===5?$('mj').value+':00':$('mj').value,dt=$('mt').value;if(!t||!dt)return;const x=emp(n);save(dt+'_'+slug(n),{emp:n,outlet:x.o,date:dt,in:t,status:isLate(x,t)?'Terlambat':'Tepat Waktu',janggal:false,foto:'',koreksi:null,manual:true});closeM()}
+ if(D.do==='kor'){const r=recs[D.id],al=$('al').value.trim();if(!al)return $('al').focus();save(D.id,{...r,koreksi:{alasan:al,by:adm,at:new Date().toISOString()}});closeM()}
+ if(D.do==='cat'){const n=D.n,x=emp(n);save(today()+'_'+slug(n),{emp:n,outlet:x.o,date:today(),absen:$('ct').value,janggal:false,koreksi:null});closeM()}
+ if(D.do==='izin'){const n=$('zk').value,dt=$('zt').value;if(!n||!dt)return;const id=dt+'_'+slug(n);if(recs[id]&&recs[id].in)return $('zE').textContent='Karyawan sudah check-in di tanggal ini.';const x=emp(n);save(id,{emp:n,outlet:x.o,date:dt,absen:$('zj').value,note:$('zn').value.trim(),janggal:false,koreksi:null});closeM()}
+});
+$('box').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ep')document.querySelector('[data-ego]').click()});
+loadS();route();
+</script>
+</body>
+</html>
